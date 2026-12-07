@@ -6,6 +6,13 @@
     {{- if eq .MediaType.MainType "image" -}}
       {{- $out := partial "process-image.html" (dict "image" .) -}}
       {{- $_ := $out.RelPermalink -}}
+      {{/* render-image 在宽度 >850 时把 src 换成 850x 的 resize 版本，密文里存的正是
+           这一版；只发布默认版本会让解密后的图 404。这里把两版都过一遍。 */}}
+      {{- $sub := .MediaType.SubType -}}
+      {{- if and (ne $sub "gif") (ne $sub "svg+xml") (gt $out.Width 850) -}}
+        {{- $mid := partial "process-image.html" (dict "image" . "op" "resize" "spec" "850x" "q" 80) -}}
+        {{- $_ := $mid.RelPermalink -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
