@@ -403,7 +403,7 @@ if __name__ == "__main__":
 
 `host=127.1` 这个技巧依赖 `getaddrinfo` 把 `127.1` 解析成 `127.0.0.1`，在大多数 Linux 环境下没问题。但是如果目标环境不支持，也有很多办法，比如把表名缩成单字符、用 `dblink` 代替 `dblink_exec` 省掉 `_exec` 等。
 
-## Old-System 
+## Old-System
 
 JDK 1.4.2 + CB 1.6 + CC 2.1 反序列化。
 

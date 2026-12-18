@@ -1,5 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
+
+cd "$(dirname "$0")"
+
+# 先同步远程，避免 non-fast-forward 导致 push 失败。
+# 构建检查放在 pull 之后，校验的才是这次真正要上线的内容。
+echo "==> 同步远程"
+git pull --rebase --autostash origin main
 
 # 第 1 步会把明文铺到 content/post/<slug>/index.md，第 4 步才裁回 stub。
 # 中间任何中断（Ctrl-C、hugo 报错）都不能让明文留在可提交路径里。
@@ -50,33 +57,57 @@ fi
 # 4. 兜底：确保 content 下加密文章都是 stub（无明文残留）
 node scripts/encrypt.mjs --stubify-all
 
-# 5. 提交源码 + 加密数据（public 在 .gitignore，不会提交）
-git add .
-if git diff --cached --quiet; then
-  echo "→ 没有新的改动，跳过提交"
+# 5. 与 CI 相同的构建参数，先在本地发现内容错误（校验 stub 态，即真正上线的版本）。
+if command -v hugo >/dev/null 2>&1; then
+  echo "==> 本地构建检查"
+
+  # 本地与 CI 的 Hugo 版本不一致时只告警：不阻断，但要说清构建结果可能有差异。
+  ci_hugo=$(awk -F'"' '/hugo-version:/ {print $2; exit}' .github/workflows/deploy.yml 2>/dev/null || true)
+  local_hugo=$(hugo version 2>/dev/null | sed -n 's/^hugo v\([0-9][0-9.]*\).*/\1/p')
+  if [[ -n "$ci_hugo" && -n "$local_hugo" && "$ci_hugo" != "$local_hugo" ]]; then
+    echo "警告：本地 Hugo $local_hugo 与 CI 的 $ci_hugo 不一致，构建结果可能有差异" >&2
+  fi
+
+  hugo --minify --buildFuture --cleanDestinationDir --gc >/dev/null
+
+  # 本地也生成搜索索引，否则 public/ 里的搜索永远不可用（static/pagefind 已 gitignore）
+  if [ -x scripts/pagefind.sh ]; then
+    ./scripts/pagefind.sh --dev >/dev/null 2>&1 || echo "警告：Pagefind 索引生成失败，本地搜索不可用" >&2
+  fi
 else
-  git commit -m "Update site: $(date '+%Y-%m-%d %H:%M:%S')"
+  echo "警告：未找到 hugo，跳过本地构建检查" >&2
 fi
 
-# 先直接推。远程没动时和原来一样，只连一次 GitHub。
-# 被拒绝时才 fetch + rebase：circle.yml 会往 main 推 "Update circle feeds"。
-if git push origin HEAD:main; then
+# 6. 提交源码 + 加密数据（public 在 .gitignore，不会提交）
+git add -A
+if git diff --cached --quiet; then
+  echo "没有改动需要提交。"
   exit 0
 fi
 
-echo "→ 远程 main 有新提交，正在变基后重试"
-for attempt in 1 2 3; do
-  git fetch origin main
-  if ! git rebase origin/main; then
-    git rebase --abort || true
-    echo "变基到 origin/main 失败，仓库已恢复到变基前。请处理冲突后再运行 ./update.sh" >&2
+git commit -m "update $(date '+%Y-%m-%d %H:%M:%S')"
+git push origin main
+
+# 可选：等待并检查 GitHub Actions 部署结果，避免“push 成功但部署失败”。
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  echo "==> 等待 GitHub Actions 部署"
+  head_sha=$(git rev-parse HEAD)
+  run_id=""
+  for _ in {1..15}; do
+    run_id=$(gh run list --workflow=deploy.yml --branch=main --limit=20 \
+      --json databaseId,headSha \
+      --jq ".[] | select(.headSha == \"$head_sha\") | .databaseId" | head -n1 || true)
+    [[ -n "$run_id" ]] && break
+    sleep 2
+  done
+
+  if [[ -n "$run_id" ]]; then
+    gh run watch "$run_id" --exit-status
+  else
+    echo "未找到本次提交对应的部署运行，请手动检查：gh run list" >&2
     exit 1
   fi
-  if git push origin HEAD:main; then
-    exit 0
-  fi
-  echo "→ 推送仍被拒绝，正在重试（${attempt}/3）"
-  sleep 2
-done
-echo "推送到 origin/main 失败" >&2
-exit 1
+else
+  echo "提示：未安装或未登录 gh，跳过部署结果检查。"
+  echo "查看部署状态：gh run list --workflow=deploy.yml"
+fi
