@@ -3,10 +3,27 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# 当前工作分支不一定是 main；本地 main 也可能只是旧镜像。
+# 同步和推送都以当前分支的 upstream 为准，不能写死 main。
+branch="$(git symbolic-ref --quiet --short HEAD)" || {
+  echo "错误：当前处于 detached HEAD，请先切换到带 upstream 的分支。" >&2
+  exit 1
+}
+upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)" || {
+  echo "错误：当前分支 ${branch} 没有设置 upstream，无法确定同步和推送目标。" >&2
+  exit 1
+}
+if [[ "$upstream" != */* ]]; then
+  echo "错误：无法从 upstream「${upstream}」解析远端分支。" >&2
+  exit 1
+fi
+remote="${upstream%%/*}"
+remote_branch="${upstream#*/}"
+
 # 先同步远程，避免 non-fast-forward 导致 push 失败。
 # 构建检查放在 pull 之后，校验的才是这次真正要上线的内容。
-echo "==> 同步远程"
-git pull --rebase --autostash origin main
+echo "==> 同步远程（${branch} → ${upstream}）"
+git pull --rebase --autostash
 
 # 第 1 步会把明文铺到 content/post/<slug>/index.md，第 4 步才裁回 stub。
 # 中间任何中断（Ctrl-C、hugo 报错）都不能让明文留在可提交路径里。
@@ -81,12 +98,18 @@ fi
 # 6. 提交源码 + 加密数据（public 在 .gitignore，不会提交）
 git add -A
 if git diff --cached --quiet; then
-  echo "没有改动需要提交。"
-  exit 0
+  ahead="$(git rev-list --count '@{u}..HEAD')"
+  if [[ "$ahead" -eq 0 ]]; then
+    echo "没有改动需要提交，本地与 ${upstream} 已同步。"
+    exit 0
+  fi
+  echo "没有新改动需要提交；检测到 ${ahead} 个本地提交未推送，继续推送。"
+else
+  git commit -m "update $(date '+%Y-%m-%d %H:%M:%S')"
 fi
 
-git commit -m "update $(date '+%Y-%m-%d %H:%M:%S')"
-git push origin main
+echo "==> 推送（HEAD → ${upstream}）"
+git push "$remote" "HEAD:${remote_branch}"
 
 # 可选：等待并检查 GitHub Actions 部署结果，避免“push 成功但部署失败”。
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
@@ -94,7 +117,7 @@ if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
   head_sha=$(git rev-parse HEAD)
   run_id=""
   for _ in {1..15}; do
-    run_id=$(gh run list --workflow=deploy.yml --branch=main --limit=20 \
+    run_id=$(gh run list --workflow=deploy.yml --branch="$remote_branch" --limit=20 \
       --json databaseId,headSha \
       --jq ".[] | select(.headSha == \"$head_sha\") | .databaseId" | head -n1 || true)
     [[ -n "$run_id" ]] && break
