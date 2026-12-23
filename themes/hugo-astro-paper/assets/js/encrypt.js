@@ -1,9 +1,9 @@
 /* Encrypted post lock screen — ported from the flavor theme.
-   PBKDF2(password, salt, 100k, SHA-256) → AES-GCM-256; the plaintext is the
-   rendered article HTML produced by the site's encrypt pipeline. On success
-   the form is replaced by the article and an `astropaper:enhance` event
-   lets the enhancement scripts (heading links, copy buttons, lightbox,
-   toc-fade) rebind onto the injected content. */
+   PBKDF2(password, salt, iterations, SHA-256) → AES-GCM-256; the plaintext is
+   the rendered article HTML plus its processed images, both encrypted by the
+   site's encrypt pipeline. On success the form is replaced by the article and
+   an `astropaper:enhance` event lets the enhancement scripts (heading links,
+   copy buttons, lightbox, toc-fade) rebind onto the injected content. */
 (function () {
   var locked = document.querySelector(".encrypt-locked");
   if (!locked) return;
@@ -24,13 +24,13 @@
     return arr;
   }
 
-  // key = PBKDF2(password, salt, 100000, SHA-256) → AES-GCM-256
-  async function deriveKey(password, salt) {
+  // key = PBKDF2(password, salt, iterations, SHA-256) → AES-GCM-256
+  async function deriveKey(password, salt, iterations) {
     var baseKey = await window.crypto.subtle.importKey(
       "raw", textEncoder.encode(password), "PBKDF2", false, ["deriveKey"]
     );
     return await window.crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+      { name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" },
       baseKey,
       { name: "AES-GCM", length: 256 },
       false,
@@ -111,6 +111,71 @@
     });
   }
 
+  // Replace the processed-image URLs inside the decrypted HTML with Blob URLs
+  // decrypted from static/encrypted/<slug>.images.json. The key is derived
+  // once from the article password; every image has its own random IV.
+  async function decryptImages(article, key, source) {
+    if (!source) return;
+    var payload;
+    try {
+      var res = await fetch(source, { credentials: "same-origin" });
+      if (!res.ok) return;
+      payload = await res.json();
+    } catch (e) {
+      return;
+    }
+    var images = payload && payload.images;
+    if (!images) return;
+
+    var resolved = {};
+    async function resolve(url) {
+      if (!url || !Object.prototype.hasOwnProperty.call(images, url)) return null;
+      if (resolved[url]) return resolved[url];
+      try {
+        var entry = images[url];
+        var plain = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(entry.iv) },
+          key,
+          b64ToBytes(entry.ct)
+        );
+        resolved[url] = URL.createObjectURL(
+          new Blob([plain], { type: entry.mime || "application/octet-stream" })
+        );
+        return resolved[url];
+      } catch (e) {
+        console.warn("配图解密失败", url, e);
+        return null;
+      }
+    }
+
+    var imgs = article.querySelectorAll("img");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var src = img.getAttribute("src");
+      if (src) {
+        var replacement = await resolve(src);
+        if (replacement) img.setAttribute("src", replacement);
+      }
+      var full = img.getAttribute("data-full");
+      if (full) {
+        var fullReplacement = await resolve(full);
+        if (fullReplacement) img.setAttribute("data-full", fullReplacement);
+      }
+      var srcset = img.getAttribute("srcset");
+      if (srcset) {
+        var parts = srcset.split(",");
+        var rebuilt = [];
+        for (var j = 0; j < parts.length; j++) {
+          var match = parts[j].trim().match(/^(\S+)(\s+.*)?$/);
+          if (!match) continue;
+          var candidate = await resolve(match[1]);
+          rebuilt.push((candidate || match[1]) + (match[2] || ""));
+        }
+        if (rebuilt.length) img.setAttribute("srcset", rebuilt.join(", "));
+      }
+    }
+  }
+
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var password = input.value;
@@ -120,12 +185,13 @@
     var iv = locked.dataset.iv;
     var ct = locked.dataset.ct;
     if (!salt || !iv || !ct) return;
+    var iterations = parseInt(locked.dataset.iter, 10) || 100000;
 
     btn.disabled = true;
     error.setAttribute("hidden", "");
 
     try {
-      var key = await deriveKey(password, b64ToBytes(salt));
+      var key = await deriveKey(password, b64ToBytes(salt), iterations);
       // Web Crypto expects the 16-byte GCM tag appended to the ciphertext —
       // which is exactly how the site's encrypt pipeline lays it out.
       var plaintext = await window.crypto.subtle.decrypt(
@@ -137,12 +203,16 @@
       var container = locked.closest(".encrypt-container");
       if (!container) return;
 
-      // Re-wrap as the theme's article container so the post styles and
-      // enhancement scripts (keyed off #article / .app-prose) apply.
+      // Parse inside an inert <template> so the original /c/post/... image
+      // URLs never fire requests before decryptImages swaps them for Blob URLs.
+      var template = document.createElement("template");
+      template.innerHTML = textDecoder.decode(plaintext);
+      await decryptImages(template.content, key, locked.dataset.images);
+
       var body = document.createElement("div");
       body.className = "article-content app-prose";
       body.id = "article";
-      body.innerHTML = textDecoder.decode(plaintext);
+      body.appendChild(template.content);
       container.replaceWith(body);
 
       normalizeCodeBlocks(body);

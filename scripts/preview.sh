@@ -14,6 +14,10 @@ cd "$(dirname "$0")/.."
 echo "→ 构建 public/"
 hugo --minify --buildFuture --cleanDestinationDir
 
+echo "→ 检查内部链接 / 加密页面状态"
+node scripts/check-links.mjs
+node scripts/encrypt.mjs --verify-stubs
+
 # Pagefind: 优先用已在 PATH 里的，否则临时拉 npx 的固定版本（和 CI 保持一致）。
 if command -v pagefind >/dev/null 2>&1; then
   echo "→ 生成搜索索引（pagefind）"

@@ -10,7 +10,7 @@
  * again on the next schedule. A known feed is requested with If-None-Match
  * and If-Modified-Since.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, unlinkSync, renameSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -55,8 +55,13 @@ const FEED_SUFFIXES = [
   'search.xml',
 ];
 
-function stripComment(line) {
-  let q = false;
+function writeFileAtomic(file, data) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, data);
+  renameSync(tmp, file);
+}
+
+function stripComment(line) {  let q = false;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (c === '"' && line[i - 1] !== '\\') q = !q;
@@ -1079,7 +1084,7 @@ async function ensureAvatars(sources) {
   await pool(sources, CONCURRENCY, one);
   const ordered = {};
   for (const key of Object.keys(map).sort((a, b) => a.localeCompare(b))) ordered[key] = map[key];
-  writeFileSync(AVATAR_MAP, JSON.stringify(ordered, null, 2) + '\n');
+  writeFileAtomic(AVATAR_MAP, JSON.stringify(ordered, null, 2) + '\n');
   const ready = sources.filter((s) => s.avatar).length;
   console.log(`circle avatars: ${ready}/${sources.length} → ${AVATAR_DIR}`);
 }
@@ -1249,7 +1254,7 @@ async function main() {
     posts,
     sites,
   };
-  writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+  writeFileAtomic(OUT, JSON.stringify(payload, null, 2) + '\n');
   const ok = sites.filter((s) => s.ok).length;
   console.log(`circle: wrote ${posts.length} posts from ${ok}/${sites.length} feeds → ${OUT}`);
 }

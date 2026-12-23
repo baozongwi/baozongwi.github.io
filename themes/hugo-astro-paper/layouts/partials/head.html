@@ -1,3 +1,11 @@
+{{- /* Paginated section lists build their paginator here so canonical URLs
+       and the <title> can reflect the current page. The list template then
+       reuses .Paginator; Hugo allows one paginator per page. */ -}}
+{{- $paginator := false -}}
+{{- if and (eq .Kind "section") (in site.MainSections .Section) -}}
+  {{- $paginator = .Paginate (.Pages.ByLastmod.Reverse) -}}
+{{- end -}}
+
 {{- /* Page title (Layout.astro + PostLayout.astro title conventions) */ -}}
 {{- $title := site.Title -}}
 {{- if eq .Kind "404" -}}
@@ -6,10 +14,23 @@
   {{- $title = printf "%s: %s | %s" (T "pages_tag_title") .Title site.Title -}}
 {{- else if not .IsHome -}}
   {{- $title = printf "%s | %s" .Title site.Title -}}
+  {{- if and $paginator (gt $paginator.PageNumber 1) -}}
+    {{- $pageLabel := strings.TrimSpace (printf "%s %d %s" (T "pagination_page_prefix") $paginator.PageNumber (T "pagination_page_suffix")) -}}
+    {{- $title = printf "%s (%s) | %s" .Title $pageLabel site.Title -}}
+  {{- end -}}
 {{- end -}}
 
-{{- /* Description */ -}}
-{{- $description := .Params.description | default site.Params.description -}}
+{{- /* Description: posts without front matter description get their own
+       summary instead of repeating the site-wide description on every page. */ -}}
+{{- $description := .Params.description -}}
+{{- if not $description -}}
+  {{- if and .IsPage (not .Params.encrypted) -}}
+    {{- $description = .Summary | plainify | htmlUnescape | replaceRE `<[^>]*>` "" | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 -}}
+  {{- end -}}
+  {{- if not $description -}}
+    {{- $description = site.Params.description -}}
+  {{- end -}}
+{{- end -}}
 
 {{- /* OG image: site-level (per-post ogImage was removed with the share
        features; every page shares the site image). Like the favicon,
@@ -34,6 +55,9 @@
 {{- end -}}
 
 {{- $canonical := .Params.canonicalURL | default .Permalink -}}
+{{- if and $paginator (not .Params.canonicalURL) (gt $paginator.PageNumber 1) -}}
+  {{- $canonical = $paginator.URL | absURL -}}
+{{- end -}}
 
 {{- /* favicon: params.favicon (published through the image pipeline when
        it lives in the assets-mounted static dir) or the theme's
@@ -92,6 +116,7 @@
   <meta property="og:image:width" content="{{ .Width }}" />
   <meta property="og:image:height" content="{{ .Height }}" />
 {{ end }}
+<meta property="og:image:alt" content="{{ site.Title }} — {{ site.Params.description }}" />
 {{ if eq $ogType "article" }}
   <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
   {{ with .Lastmod }}<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}" />{{ end }}
@@ -104,6 +129,7 @@
 <meta property="twitter:title" content="{{ $title }}" />
 <meta property="twitter:description" content="{{ $description }}" />
 <meta property="twitter:image" content="{{ $ogImage }}" />
+<meta property="twitter:image:alt" content="{{ site.Title }} — {{ site.Params.description }}" />
 
 <!-- RSS autodiscovery -->
 <link

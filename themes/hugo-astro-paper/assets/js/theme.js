@@ -55,11 +55,13 @@
 
   setup();
 
-  // Sync with OS-level dark/light preference changes.
+  // Follow OS-level changes only while the visitor has not made an explicit
+  // choice. A stored theme (set by the toggle) stays authoritative.
   window
     .matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", function (e) {
+      if (localStorage.getItem(THEME_KEY)) return;
       themeValue = e.matches ? DARK : LIGHT;
-      persist();
+      reflect();
     });
 })();

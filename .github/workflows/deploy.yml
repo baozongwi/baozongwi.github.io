@@ -11,48 +11,52 @@ permissions:
   pages: write
   id-token: write
 
+env:
+  HUGO_VERSION: "0.163.1"
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    concurrency:
-      group: pages-${{ github.ref }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
 
-      - uses: peaceiris/actions-hugo@v3
+      - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3
         with:
-          hugo-version: "0.163.1"
+          hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
 
       # Only the processed images are worth caching (they take minutes to
-      # regenerate). The rest of resources/_gen — compiled SCSS/JS — is keyed
-      # on the entry file alone, so a change inside an @import'ed partial did
-      # not invalidate it and CI could ship stale CSS from the cache.
-      #
-      # v2: the path changed from resources/_gen to resources/_gen/images. The
-      # unrestored v1 archive packed the old layout, so a cache hit put the
-      # images somewhere Hugo cannot see them and every run reprocessed all
-      # 3175 images (~4.5 min locally). The version prefix forces one fresh
-      # save at the new path.
-      - uses: actions/cache@v6
+      # regenerate). The rest of resources/_gen is keyed on the entry file it
+      # is imported from, so caching it could ship stale CSS/JS. The key
+      # includes the Hugo version because image encoders can change between
+      # releases.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: resources/_gen/images
-          # hash the ACTIVE theme's image pipeline (hugo-astro-paper), not the
-          # old flavor path: changing the render hook or the processing partial
-          # has to invalidate this cache, otherwise CI can publish stale images.
-          key: hugo-images-v3-${{ hashFiles('hugo.toml', 'themes/hugo-astro-paper/layouts/partials/process-image.html', 'themes/hugo-astro-paper/layouts/_default/_markup/render-image.html', 'themes/hugo-astro-paper/layouts/partials/get-static-image.html') }}
+          key: hugo-images-v4-hugo-${{ env.HUGO_VERSION }}-${{ hashFiles('hugo.toml', 'themes/hugo-astro-paper/layouts/partials/process-image.html', 'themes/hugo-astro-paper/layouts/_default/_markup/render-image.html', 'themes/hugo-astro-paper/layouts/partials/get-static-image.html') }}
           restore-keys: |
-            hugo-images-v3-
+            hugo-images-v4-hugo-${{ env.HUGO_VERSION }}-
 
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - run: hugo --minify --buildFuture --cleanDestinationDir --gc
 
+      - name: Verify encrypted posts are locked
+        run: node scripts/encrypt.mjs --verify-stubs
+
+      - name: Check internal links
+        run: node scripts/check-links.mjs
+
       - name: Cache Pagefind
         id: pagefind
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/pagefind-bin
           key: pagefind-1.5.0-x86_64-unknown-linux-musl
@@ -71,7 +75,7 @@ jobs:
         run: |
           "$HOME/pagefind-bin/pagefind" --site public
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: ./public
 
@@ -80,7 +84,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

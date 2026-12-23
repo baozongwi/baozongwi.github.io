@@ -273,7 +273,19 @@
     return;
   }
 
-  fetch(endpoint, { credentials: "omit" })
+  var controller = null;
+  var timer = null;
+  var options = { credentials: "omit" };
+  if (window.AbortController) {
+    controller = new AbortController();
+    options.signal = controller.signal;
+    timer = setTimeout(function () { controller.abort(); }, 12000);
+  }
+  function finish() {
+    if (timer) clearTimeout(timer);
+  }
+
+  fetch(endpoint, options)
     .then(function (res) {
       if (!res.ok) throw new Error("http " + res.status);
       return res.json();
@@ -281,5 +293,6 @@
     .then(render)
     .catch(function () {
       showMessage("这次没读到更新。");
-    });
+    })
+    .then(finish, finish);
 })();

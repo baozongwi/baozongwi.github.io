@@ -1,5 +1,5 @@
 {{- /* Tag (Tag.astro).
-       Context: dict with "tag" (slug), "tagName" (display label),
+       Context: dict with "tag" (raw label), "tagName" (display label),
        optional "size" ("sm"|"lg"), optional "href" override,
        "vt" — set false on bulk listings (tag index) to skip the
        shared-element morph name. */ -}}
@@ -9,8 +9,12 @@
 {{- $href := .href -}}
 {{- if not $href -}}
   {{- $tagsPage := site.GetPage "/tags" -}}
-  {{- $href = printf "%s%s/" (strings.TrimSuffix $tagsPage.RelPermalink "/") (urlize $tag) -}}
-  {{- with site.GetPage (printf "/tags/%s" (urlize $tag)) -}}
+  {{- if $tagsPage -}}
+    {{- $href = printf "%s/%s/" (strings.TrimSuffix "/" $tagsPage.RelPermalink) (urlize $tag) -}}
+  {{- end -}}
+  {{- /* Resolve the term with its raw title. urlize() percent-encodes CJK
+         labels, and GetPage() cannot resolve that encoded path. */ -}}
+  {{- with site.GetPage (printf "/tags/%s" $tag) -}}
     {{- $href = .RelPermalink -}}
   {{- end -}}
 {{- end -}}

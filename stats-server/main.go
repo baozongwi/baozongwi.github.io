@@ -20,15 +20,22 @@ type store struct {
 }
 
 type server struct {
-	mu     sync.Mutex
-	data   store
-	path   string
-	initPV int64
-	initUV int64
-	allow  map[string]bool
-	hits   map[string][]time.Time
-	admin  string
+	mu        sync.Mutex
+	data      store
+	path      string
+	initPV    int64
+	initUV    int64
+	allow     map[string]bool
+	hits      map[string][]time.Time
+	lastSweep time.Time
+	admin     string
 }
+
+const (
+	hitWindow    = time.Minute
+	maxHitIPs    = 50000
+	hitWindowMax = 60
+)
 
 type hitReq struct {
 	UV bool `json:"uv"`
@@ -70,7 +77,15 @@ func main() {
 	mux.HandleFunc("/admin/set", s.withCORS(s.handleAdminSet))
 
 	log.Printf("flavor-stats listening on %s (pv=%d uv=%d)", *listen, s.data.PV, s.data.UV)
-	log.Fatal(http.ListenAndServe(*listen, mux))
+	srv := &http.Server{
+		Addr:              *listen,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	log.Fatal(srv.ListenAndServe())
 }
 
 func (s *server) load() error {
@@ -220,30 +235,58 @@ func (s *server) allowHit(ip string) bool {
 	now := time.Now()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	window := now.Add(-time.Minute)
-	times := s.hits[ip]
-	n := 0
-	for _, t := range times {
-		if t.After(window) {
-			times[n] = t
-			n++
+
+	window := now.Add(-hitWindow)
+	prune := func(times []time.Time) []time.Time {
+		out := times[:0]
+		for _, t := range times {
+			if t.After(window) {
+				out = append(out, t)
+			}
 		}
+		return out
 	}
-	times = times[:n]
-	if len(times) >= 60 {
+
+	times := prune(s.hits[ip])
+	if len(times) >= hitWindowMax {
 		s.hits[ip] = times
 		return false
+	}
+
+	// Drop expired keys periodically so the in-memory rate-limit map stays
+	// bounded even when clients disappear after one request.
+	if s.lastSweep.IsZero() || now.Sub(s.lastSweep) >= hitWindow {
+		for key, stamps := range s.hits {
+			if key == ip {
+				continue
+			}
+			keep := prune(stamps)
+			if len(keep) == 0 {
+				delete(s.hits, key)
+			} else {
+				s.hits[key] = keep
+			}
+		}
+		s.lastSweep = now
+	}
+
+	if _, seen := s.hits[ip]; !seen && len(s.hits) >= maxHitIPs {
+		// Hard cap for abuse from large address ranges. The stats endpoint is
+		// best-effort; dropping an arbitrary bucket is preferable to OOM.
+		for key := range s.hits {
+			delete(s.hits, key)
+			break
+		}
 	}
 	s.hits[ip] = append(times, now)
 	return true
 }
 
 func clientIP(r *http.Request) string {
-	// Single trusted hop (Caddy on localhost). Client-supplied XFF is
-	// left-most; Caddy appends the socket it saw, so use the right-most.
-	if xrip := strings.TrimSpace(r.Header.Get("X-Real-IP")); xrip != "" {
-		return xrip
-	}
+	// Single trusted hop (Caddy on localhost). Caddy appends the address it
+	// saw to X-Forwarded-For, so the right-most entry is the one to trust.
+	// X-Real-IP is deliberately ignored: Caddy does not overwrite it unless
+	// configured to, so a client could forge it and bypass the rate limit.
 	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
 		parts := strings.Split(xff, ",")
 		return strings.TrimSpace(parts[len(parts)-1])

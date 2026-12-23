@@ -1,6 +1,6 @@
 <!doctype html>
 <html
-  lang="{{ site.Language.Locale | default site.Language.Lang }}"
+  lang="{{ site.Params.site.htmlLang | default site.Language.Locale | default site.Language.Lang }}"
   dir="{{ site.Params.site.dir | default "ltr" }}"
 >
   <head>
@@ -53,19 +53,21 @@
 
     {{ partial "search-overlay.html" . }}
 
-    {{- /* theme/app/search/hover-notes/stats are page-agnostic. The article
-           features (TOC fade, copy buttons, lightbox, reading progress) only
-           exist on regular pages, and the AES decryptor is only needed by
-           encrypted articles — shipping them on listing pages was dead weight.
-           post.js stays ahead of encrypt.js: the decryptor re-broadcasts
-           `astropaper:enhance`, which post.js listens for. */ -}}
+    {{- /* theme/app/search/stats are page-agnostic. The article features
+           (TOC fade, copy buttons, lightbox, reading progress) only exist on
+           regular pages, the AES decryptor is only needed by encrypted
+           articles, and hover-notes only ships to pages that actually use
+           the hover shortcode. post.js stays ahead of encrypt.js: the
+           decryptor re-broadcasts `astropaper:enhance`, which post.js
+           listens for. */ -}}
+    {{ $hasHover := .Store.Get "hasHover" }}
     {{ $js := slice
       (resources.Get "js/theme.js")
       (resources.Get "js/app.js")
       (resources.Get "js/search.js")
-      (resources.Get "js/hover-notes.js")
       (resources.Get "js/stats.js")
     }}
+    {{ if $hasHover }}{{ $js = $js | append (resources.Get "js/hover-notes.js") }}{{ end }}
     {{ if .IsPage }}
       {{ $js = $js | append (resources.Get "js/post.js") (resources.Get "js/toc-fade.js") }}
     {{ end }}
@@ -73,12 +75,13 @@
       {{ $js = $js | append (resources.Get "js/encrypt.js") }}
     {{ end }}
     {{- /* A distinct concat target per variant: Hugo caches a resource by its
-           target path, so reusing "js/main.js" made the first page's bundle win
+           target path, so reusing one name made the first page's bundle win
            for the whole build. */ -}}
-    {{ $target := "js/main.js" }}
-    {{ if .IsPage }}{{ $target = "js/main-page.js" }}{{ end }}
-    {{ if .Params.encrypted }}{{ $target = "js/main-encrypted.js" }}{{ end }}
-    {{ $js = $js | resources.Concat $target | minify | fingerprint }}
+    {{ $bundle := "main" }}
+    {{ if .IsPage }}{{ $bundle = "main-page" }}{{ end }}
+    {{ if .Params.encrypted }}{{ $bundle = "main-encrypted" }}{{ end }}
+    {{ if $hasHover }}{{ $bundle = printf "%s-hover" $bundle }}{{ end }}
+    {{ $js = $js | resources.Concat (printf "js/%s.js" $bundle) | minify | fingerprint }}
     {{ with site.Params.stats }}
       {{ if ne .enabled false }}
         <script>

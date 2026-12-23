@@ -53,7 +53,7 @@ node scripts/encrypt.mjs --prepare
 HUGO_ENCRYPT_PLAIN=1 hugo --quiet --buildFuture --cleanDestinationDir --destination "$PLAIN_OUT"
 
 # 3. 加密有变更的文章（交互输入密码；多篇同密码可预设 ENCRYPT_PASSWORD）
-LIST=$(node scripts/encrypt.mjs --list || true)
+LIST=$(node scripts/encrypt.mjs --list)
 if [ -n "$LIST" ]; then
   echo "→ 发现需要（重新）加密的文章："
   while IFS= read -r line; do
@@ -79,7 +79,7 @@ if command -v hugo >/dev/null 2>&1; then
   echo "==> 本地构建检查"
 
   # 本地与 CI 的 Hugo 版本不一致时只告警：不阻断，但要说清构建结果可能有差异。
-  ci_hugo=$(awk -F'"' '/hugo-version:/ {print $2; exit}' .github/workflows/deploy.yml 2>/dev/null || true)
+  ci_hugo=$(awk -F'"' '/HUGO_VERSION:/ {print $2; exit}' .github/workflows/deploy.yml 2>/dev/null || true)
   local_hugo=$(hugo version 2>/dev/null | sed -n 's/^hugo v\([0-9][0-9.]*\).*/\1/p')
   if [[ -n "$ci_hugo" && -n "$local_hugo" && "$ci_hugo" != "$local_hugo" ]]; then
     echo "警告：本地 Hugo $local_hugo 与 CI 的 $ci_hugo 不一致，构建结果可能有差异" >&2
@@ -89,13 +89,19 @@ if command -v hugo >/dev/null 2>&1; then
 
   # 本地也生成搜索索引，否则 public/ 里的搜索永远不可用（static/pagefind 已 gitignore）
   if [ -x scripts/pagefind.sh ]; then
-    ./scripts/pagefind.sh --dev >/dev/null 2>&1 || echo "警告：Pagefind 索引生成失败，本地搜索不可用" >&2
+    ./scripts/pagefind.sh >/dev/null 2>&1 || echo "警告：Pagefind 索引生成失败，本地搜索不可用" >&2
   fi
+
+  # 链接检查只读 public/，放在 Pagefind 前面也能拦住标签/资源 404。
+  node scripts/check-links.mjs
 else
   echo "警告：未找到 hugo，跳过本地构建检查" >&2
 fi
 
-# 6. 提交源码 + 加密数据（public 在 .gitignore，不会提交）
+# 6. 发版前硬校验：任何 encrypted 页面都不能是明文，也不能残留未加密配图。
+node scripts/encrypt.mjs --verify-stubs
+
+# 7. 提交源码 + 加密数据（public 在 .gitignore，不会提交）
 git add -A
 if git diff --cached --quiet; then
   ahead="$(git rev-list --count '@{u}..HEAD')"

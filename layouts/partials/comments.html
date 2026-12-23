@@ -1,0 +1,56 @@
+{{- /* Giscus comments — opt-in per article.
+       Rendered only when the page's Front Matter contains `comments: true`.
+       There is deliberately no site-wide switch: `.Params.comments` is the
+       single source of truth, and pages without it output nothing at all.
+       The Giscus <script> is rendered inside an inert <template> so the
+       client can set the active light/dark theme before the script loads;
+       comments.js clones and injects it. */ -}}
+{{- if eq .Params.comments true -}}
+  {{- $giscus := site.Params.giscus -}}
+  {{- if and $giscus $giscus.repo $giscus.repoId $giscus.categoryId -}}
+    {{- $css := resources.Get "css/comments.css" | minify | fingerprint -}}
+    {{- $js := resources.Get "js/comments.js" | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" />
+    <section
+      id="comments"
+      class="comments"
+      data-giscus
+      data-pagefind-ignore
+      aria-label="评论"
+    >
+      <header class="comments__header">
+        <h2 class="comments__title">评论</h2>
+        <span class="comments__hint">使用 GitHub 账号登录后参与讨论</span>
+      </header>
+      <div class="giscus comments__widget">
+        <p class="comments__loading">评论加载中…</p>
+      </div>
+      <template data-giscus-template>
+        <script
+          src="https://giscus.app/client.js"
+          data-giscus-client
+          data-repo="{{ $giscus.repo }}"
+          data-repo-id="{{ $giscus.repoId }}"
+          data-category="{{ $giscus.category }}"
+          data-category-id="{{ $giscus.categoryId }}"
+          data-mapping="{{ $giscus.mapping | default "pathname" }}"
+          data-strict="{{ $giscus.strict | default "0" }}"
+          data-reactions-enabled="{{ $giscus.reactionsEnabled | default "1" }}"
+          data-emit-metadata="{{ $giscus.emitMetadata | default "0" }}"
+          data-input-position="{{ $giscus.inputPosition | default "top" }}"
+          data-theme="{{ $giscus.theme | default "preferred_color_scheme" }}"
+          data-lang="{{ $giscus.lang | default "zh-CN" }}"
+          data-loading="{{ $giscus.loading | default "lazy" }}"
+          crossorigin="anonymous"
+          async
+        ></script>
+      </template>
+      <noscript>
+        <p class="comments__loading">评论需要启用 JavaScript。</p>
+      </noscript>
+    </section>
+    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{- else -}}
+    {{- warnf "comments: true on %s, but params.giscus is missing repo/repoId/categoryId" .File.Path -}}
+  {{- end -}}
+{{- end -}}
