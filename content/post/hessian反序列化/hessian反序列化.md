@@ -1528,10 +1528,7 @@ at org.hessian.gadget.springConetextAopExp.main(springConetextAopExp.java:51)
 </project>
 ```
 
-> https://xz.aliyun.com/news/17603
->
-> https://www.javasec.org/java-vuls/Hessian.html
->
-> https://changeyourway.github.io/2025/02/20/Java%20%E5%AE%89%E5%85%A8/%E6%BC%8F%E6%B4%9E%E7%AF%87-Hessian%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/
->
+> https://xz.aliyun.com/news/17603  
+> https://www.javasec.org/java-vuls/Hessian.html  
+> https://changeyourway.github.io/2025/02/20/Java%20%E5%AE%89%E5%85%A8/%E6%BC%8F%E6%B4%9E%E7%AF%87-Hessian%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/  
 > https://goodapple.top/archives/1193

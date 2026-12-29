@@ -1132,12 +1132,8 @@ at org.fastjson.JdbcRowSetImplPOC.main(JdbcRowSetImplPOC.java:14)
 
 使用白名单和黑名单的方式来限制反序列化的类，只有当白名单不通过时才会进行黑名单判断，这种方法显然是不安全的，白名单似乎没有起到防护作用，后续的绕过都是不在白名单内来绕过黑名单的方式，黑名单里面禁止了一些常见的反序列化漏洞利用链
 
-> https://xz.aliyun.com/news/11542
->
-> https://xz.aliyun.com/news/8533
->
-> https://klearcc.github.io/post/javasec_fastjson%E5%85%A8%E7%89%88%E6%9C%AC/
->
-> https://blog.csdn.net/Myon5/article/details/136573933
->
+> https://xz.aliyun.com/news/11542  
+> https://xz.aliyun.com/news/8533  
+> https://klearcc.github.io/post/javasec_fastjson%E5%85%A8%E7%89%88%E6%9C%AC/  
+> https://blog.csdn.net/Myon5/article/details/136573933  
 > https://github.com/vulhub/vulhub/blob/master/fastjson/1.2.24-rce/README.zh-cn.md

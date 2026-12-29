@@ -1124,8 +1124,6 @@ at org.example.Exp2.main(Exp2.java:85)
 </project>
 ```
 
-> https://pupil857.github.io/2023/05/03/d3ctf-ezjava/
->
-> https://aecous.github.io/2023/10/04/D3CTF-x-AntCTF-2023-ezjava/
->
+> https://pupil857.github.io/2023/05/03/d3ctf-ezjava/  
+> https://aecous.github.io/2023/10/04/D3CTF-x-AntCTF-2023-ezjava/  
 > https://exp10it.io/2023/05/hessian-cve-2021-43297-d3ctf-2023-ezjava/#d3ctf-2023-ezjava

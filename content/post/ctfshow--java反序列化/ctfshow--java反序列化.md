@@ -1382,8 +1382,6 @@ Priority: u=0, i
 Connection: close
 ```
 
-> https://hoylindo.github.io/2023/12/19/CTFSHOW-Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96-wp/
->
-> https://evo1ution.cn/2023/08/26/ctfshow-web4/
->
+> https://hoylindo.github.io/2023/12/19/CTFSHOW-Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96-wp/  
+> https://evo1ution.cn/2023/08/26/ctfshow-web4/  
 > https://forum.butian.net/share/1339

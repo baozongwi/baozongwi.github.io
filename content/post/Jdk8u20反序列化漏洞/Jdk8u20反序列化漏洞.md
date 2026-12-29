@@ -600,12 +600,8 @@ public class jdk8u20FinalPoc {
 
 
 
-> https://xz.aliyun.com/news/9065
->
-> https://xz.aliyun.com/news/1399
->
-> https://www.inhann.top/2022/09/11/8u20/
->
-> https://longlone.top/%E5%AE%89%E5%85%A8/java/java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E7%AF%87%E4%B9%8BJDK8u20/
->
+> https://xz.aliyun.com/news/9065  
+> https://xz.aliyun.com/news/1399  
+> https://www.inhann.top/2022/09/11/8u20/  
+> https://longlone.top/%E5%AE%89%E5%85%A8/java/java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E7%AF%87%E4%B9%8BJDK8u20/  
 > https://github.com/pwntester/JRE8u20_RCE_Gadget/blob/master/src/main/java/ExploitGenerator.java

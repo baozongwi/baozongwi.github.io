@@ -1181,6 +1181,5 @@ public class DemoIdDeduction {
 // org.Polymorphism.JsonTypeInfo.NormalDeduction
 ```
 
-> https://xz.aliyun.com/news/12412
->
+> https://xz.aliyun.com/news/12412  
 > https://www.cnblogs.com/LittleHann/p/17811918.html

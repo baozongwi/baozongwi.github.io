@@ -805,10 +805,7 @@ at org.Fury.Exp.Jtools.main(Jtools.java:48)
 
 小林师傅的WP真的可以详细看看，写的非常好，👏
 
-> https://asal1n.github.io/2025/03/02/JAVA%20Fury%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/
->
-> https://eddiemurphy89.github.io/2025/03/01/AliyunCTF2025-JTools%E5%88%86%E6%9E%90/
->
-> https://aecous.github.io/2025/06/29/%E9%98%BF%E9%87%8C%E4%BA%91jtools/
->
+> https://asal1n.github.io/2025/03/02/JAVA%20Fury%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/  
+> https://eddiemurphy89.github.io/2025/03/01/AliyunCTF2025-JTools%E5%88%86%E6%9E%90/  
+> https://aecous.github.io/2025/06/29/%E9%98%BF%E9%87%8C%E4%BA%91jtools/  
 > https://fury.apache.org/zh-CN/docs/guide/java_object_graph_guide

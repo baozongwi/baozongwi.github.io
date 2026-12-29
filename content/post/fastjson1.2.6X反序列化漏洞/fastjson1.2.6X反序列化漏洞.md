@@ -574,8 +574,6 @@ public class JdbcRowSetImplPOC {
 
 ![img](./assets/007.png)
 
-> https://xz.aliyun.com/news/14309
->
-> https://cloud.tencent.com/developer/article/2258512
->
+> https://xz.aliyun.com/news/14309  
+> https://cloud.tencent.com/developer/article/2258512  
 > https://nlrvana.github.io/fastjson-1.2.62-1.2.68%E7%89%88%E6%9C%AC%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E6%BC%8F%E6%B4%9E/

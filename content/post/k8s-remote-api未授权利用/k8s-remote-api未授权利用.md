@@ -190,8 +190,6 @@ kubectl -n kube-system patch deployment kubernetes-dashboard --type='json' -p='[
 sudo systemctl restart kubelet
 ```
 
-> https://developer.aliyun.com/article/1626337
->
-> https://www.jianshu.com/p/e443b3171253
->
+> https://developer.aliyun.com/article/1626337  
+> https://www.jianshu.com/p/e443b3171253  
 > https://www.freebuf.com/articles/container/382450.html

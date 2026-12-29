@@ -557,14 +557,9 @@ javac -cp ".:/Users/admin/.m2/repository/org/codehaus/groovy/groovy-all/2.4.21/g
 
 复现起来过于麻烦，参考文章里面有很多 poc，大家有兴趣自己复现～
 
-> https://changeyourway.github.io/2025/08/23/Java%20%E5%AE%89%E5%85%A8/%E6%BC%8F%E6%B4%9E%E7%AF%87-Fastjson%201.2.68-1.2.80%20%E5%88%A9%E7%94%A8/
->
-> https://xz.aliyun.com/news/14309
->
-> https://y4er.com/posts/fastjson-1.2.80/
->
-> https://github.com/su18/hack-fastjson-1.2.80
->
-> https://www.freebuf.com/vuls/354868.html
->
+> https://changeyourway.github.io/2025/08/23/Java%20%E5%AE%89%E5%85%A8/%E6%BC%8F%E6%B4%9E%E7%AF%87-Fastjson%201.2.68-1.2.80%20%E5%88%A9%E7%94%A8/  
+> https://xz.aliyun.com/news/14309  
+> https://y4er.com/posts/fastjson-1.2.80/  
+> https://github.com/su18/hack-fastjson-1.2.80  
+> https://www.freebuf.com/vuls/354868.html  
 > https://blog.ninefiger.top/2022/11/11/fastjson%201.2.73-12.80%E6%BC%8F%E6%B4%9E%E5%88%86%E6%9E%90/

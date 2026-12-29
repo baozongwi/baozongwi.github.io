@@ -711,8 +711,6 @@ at org.example.resin.resouceRefELProccessorPoc.Hessian2_unserialize(resouceRefEL
 at org.example.resin.resouceRefELProccessorPoc.main(resouceRefELProccessorPoc.java:51)
 ```
 
-> https://cloud.tencent.com/developer/article/2387944
->
-> https://www.cnblogs.com/F12-blog/p/18156091
->
+> https://cloud.tencent.com/developer/article/2387944  
+> https://www.cnblogs.com/F12-blog/p/18156091  
 > https://infernity.top/2025/03/02/Resin%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/

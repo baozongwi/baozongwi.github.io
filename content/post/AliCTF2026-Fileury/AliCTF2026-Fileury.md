@@ -1008,5 +1008,5 @@ if __name__ == "__main__":
 
 > https://baozongwi.xyz/p/alictf-2025-jtools/#jtool  
 > https://meizjm3i.github.io/2021/03/07/Servlet%E4%B8%AD%E7%9A%84%E6%97%B6%E9%97%B4%E7%AB%9E%E4%BA%89%E4%BB%A5%E5%8F%8AAsjpectJWeaver%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96Gadget%E6%9E%84%E9%80%A0-AntCTFxD-3CTF-non-RCE%E9%A2%98%E8%A7%A3/  
-> https://www.anquanke.com/post/id/256974
+> https://www.anquanke.com/post/id/256974  
 > https://xz.aliyun.com/news/91567?sessionid=

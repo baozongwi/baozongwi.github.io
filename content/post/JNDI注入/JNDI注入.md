@@ -749,8 +749,6 @@ https://baozongwi.xyz/p/java-rmi/ 之前我阅读 P 牛的文章写过这样的�
 
 
 
-> https://www.javasec.org/javase/JNDI/
->
-> https://xz.aliyun.com/news/11723
->
+> https://www.javasec.org/javase/JNDI/  
+> https://xz.aliyun.com/news/11723  
 > https://paper.seebug.org/1091/#jndi

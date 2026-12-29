@@ -619,5 +619,5 @@ if __name__ == "__main__":
 ![](./assets/003.png)
 
 
-> https://github.com/luelueking/CVE-2022-25845-In-Spring
+> https://github.com/luelueking/CVE-2022-25845-In-Spring  
 > https://jfrog.com/blog/cve-2022-25845-analyzing-the-fastjson-auto-type-bypass-rce-vulnerability/

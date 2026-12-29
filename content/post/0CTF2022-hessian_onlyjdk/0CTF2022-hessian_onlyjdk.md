@@ -274,9 +274,6 @@ at org.example.Exp.main(Exp.java:31)
 
 同时我看到`@Bmth`师傅的文章中有很多种方法，有兴趣的师傅可以自己去复现下
 
-> https://siebene.github.io/2022/09/19/0CTF2022-hessian-onlyjdk-WriteUp/
->
-> https://xz.aliyun.com/news/11178
->
+> https://siebene.github.io/2022/09/19/0CTF2022-hessian-onlyjdk-WriteUp/  
+> https://xz.aliyun.com/news/11178  
 > http://www.bmth666.cn/2023/02/07/0CTF-TCTF-2022-hessian-onlyJdk/index.html
->

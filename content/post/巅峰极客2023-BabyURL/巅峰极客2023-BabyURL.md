@@ -440,6 +440,5 @@ public class poc2 {
 
 这里就不说哪个是预期，哪个是非预期了，都一样，但是网上那种弹 shell 的做法肯定不对，不然作者给这个回显接口干嘛
 
-> https://xz.aliyun.com/news/16115
->
+> https://xz.aliyun.com/news/16115  
 > https://qu43ter.top/undefined/69c1/index.html

@@ -423,16 +423,10 @@ docker --tlsverify \
 - **不暴露2375端口于公网**：这是最基本的安全防护。
 - **内网中，严格的访问控制和TLS结合使用**：在多节点环境中，保证各节点仅在信任的网络设备间互通。通过防火墙等手段加强网络层安全。
 
-> https://www.cnblogs.com/hgschool/p/17030399.html
->
-> https://www.freebuf.com/articles/container/344316.html
->
-> https://jishuzhan.net/article/1689189010888462338
->
-> [https://chenxuuu.github.io/wooyun_articles/drops/%E6%96%B0%E5%A7%BF%E5%8A%BF%E4%B9%8BDocker%20Remote%20API%E6%9C%AA%E6%8E%88%E6%9D%83%E8%AE%BF%E9%97%AE%E6%BC%8F%E6%B4%9E%E5%88%86%E6%9E%90%E5%92%8C%E5%88%A9%E7%94%A8.html](https://chenxuuu.github.io/wooyun_articles/drops/新姿势之Docker Remote API未授权访问漏洞分析和利用.html)
->
-> https://zhuanlan.zhihu.com/p/142798377
->
-> https://www.cnblogs.com/-mo-/p/11529387.html
->
+> https://www.cnblogs.com/hgschool/p/17030399.html  
+> https://www.freebuf.com/articles/container/344316.html  
+> https://jishuzhan.net/article/1689189010888462338  
+> [https://chenxuuu.github.io/wooyun_articles/drops/%E6%96%B0%E5%A7%BF%E5%8A%BF%E4%B9%8BDocker%20Remote%20API%E6%9C%AA%E6%8E%88%E6%9D%83%E8%AE%BF%E9%97%AE%E6%BC%8F%E6%B4%9E%E5%88%86%E6%9E%90%E5%92%8C%E5%88%A9%E7%94%A8.html](https://chenxuuu.github.io/wooyun_articles/drops/新姿势之Docker%20Remote%20API未授权访问漏洞分析和利用.html)  
+> https://zhuanlan.zhihu.com/p/142798377  
+> https://www.cnblogs.com/-mo-/p/11529387.html  
 > https://blog.csdn.net/weixin_40412037/article/details/120450783

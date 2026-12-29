@@ -325,9 +325,6 @@ at org.deserbug.poc.main(poc.java:51)
 
 ![img](./assets/002.png)
 
-> https://godspeedcurry.github.io/posts/ciscn2023-deserbug/
->
-> https://www.cnblogs.com/shinnylbz/p/18722612
->
+> https://godspeedcurry.github.io/posts/ciscn2023-deserbug/  
+> https://www.cnblogs.com/shinnylbz/p/18722612  
 > https://ctf.njupt.edu.cn/archives/898#DeserBug
->

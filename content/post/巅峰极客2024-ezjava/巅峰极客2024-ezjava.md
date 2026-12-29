@@ -670,8 +670,6 @@ public class SpringEcho extends AbstractTranslet {
 
 由于大头哥的 docker 已经用不了了，所以我并不能确保这篇文章是完全准确的，学习一下而已，而且并不是非要打 CB 链，我看 @X1r0z 师傅是打的 CC6，参考中的文章可以好好看看🤓
 
-> https://exp10it.io/posts/dfjk-2024-preliminary-web-writeup/#easy_java
->
-> https://www.leavesongs.com/PENETRATION/utf-8-overlong-encoding.html
->
+> https://exp10it.io/posts/dfjk-2024-preliminary-web-writeup/#easy_java  
+> https://www.leavesongs.com/PENETRATION/utf-8-overlong-encoding.html  
 > https://forum.butian.net/share/3748

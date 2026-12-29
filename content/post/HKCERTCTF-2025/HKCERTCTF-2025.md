@@ -747,7 +747,8 @@ jar:file:///proc/self/cwd/app.jar!/META-INF/maven/org.ctf/netwatcher/pom.xml
         <java.version>17</java.version>
     </properties>
     <dependencies>
-        <!-- Web æ¨¡å (åå« Tomcat, Jackson, Spring MVC) -->
+        <!-- Web æ¨¡å (å
+å« Tomcat, Jackson, Spring MVC) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -765,7 +766,8 @@ jar:file:///proc/self/cwd/app.jar!/META-INF/maven/org.ctf/netwatcher/pom.xml
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
-        <!-- å·¥å·åº (Base64, MD5) -->
+        <!-- å·¥å
+·åº (Base64, MD5) -->
         <dependency>
             <groupId>commons-codec</groupId>
             <artifactId>commons-codec</artifactId>
@@ -1740,8 +1742,6 @@ PriorityQueue.readObject()
 
 
 
-> https://baozongwi.xyz/p/spring-native-deserialization-chains/
->
-> https://baozongwi.xyz/p/high-jdk-reflection-templatesimpl/
->
+> https://baozongwi.xyz/p/spring-native-deserialization-chains/  
+> https://baozongwi.xyz/p/high-jdk-reflection-templatesimpl/  
 > https://research.qianxin.com/archives/3018

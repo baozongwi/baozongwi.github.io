@@ -573,8 +573,6 @@ if __name__ == "__main__":
 
 可能一次不成功，需要多运行几次。
 
->https://lock.cmpxchg8b.com/rebinder.html
->
->https://en.wikipedia.org/wiki/DNS_rebinding
->
->https://baozongwi.xyz/p/dns-rebinding-attack/
+> https://lock.cmpxchg8b.com/rebinder.html  
+> https://en.wikipedia.org/wiki/DNS_rebinding  
+> https://baozongwi.xyz/p/dns-rebinding-attack/

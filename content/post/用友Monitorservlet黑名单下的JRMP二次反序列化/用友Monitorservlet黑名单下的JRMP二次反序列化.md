@@ -31,10 +31,8 @@ NC Cloud 2111，Windows，JDK 8u202，Tomcat，`/servlet/monitorservlet` 反序�
 
 公开打法是这个口：
 
-> https://blog.csdn.net/qq_41904294/article/details/135046126
->
-> https://github.com/wgpsec/YongYouNcTool
->
+> https://blog.csdn.net/qq_41904294/article/details/135046126  
+> https://github.com/wgpsec/YongYouNcTool  
 > https://xz.aliyun.com/news/14968
 
 按文章打了一发 CC6。

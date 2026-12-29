@@ -1302,14 +1302,9 @@ Caused by: java.lang.UnsupportedOperationException: 启用了 Java 安全时, �
 
 看到这里如果他按照建议把新的未禁用的类禁用了还能够有新的 gadget 出现吗，这个答案是肯定的，国内太多 Java 研究的极客了，更何况现在还有 GPT 这样的大手，只要明白我们需要什么类就能挖，感觉后续只能是把这个功能间接或直接的禁用，比如加鉴权（现在就已经加了），或者是重构🥸
 
-> [被当成Shiro的FineReport反序列化](https://baozongwi.xyz/p/finereport-10-channel-deserialization/)
->
-> [yulate / SUCTF2025 SU_ez_micronaut](https://www.yulate.com/post/suctf2025-chu-ti-ji-lu/#su_ez_micronaut)
->
-> [xz Finebi反序列化](https://xz.aliyun.com/t/13389)
->
-> [xz 帆软HSQL二次反序列化](https://xz.aliyun.com/t/15432)
->
-> [红细胞 帆软反序列化及沙箱绕过](https://mp.weixin.qq.com/s/9PxsM62-Jcgv9eMldli9fA)
->
+> [被当成Shiro的FineReport反序列化](https://baozongwi.xyz/p/finereport-10-channel-deserialization/)  
+> [yulate / SUCTF2025 SU_ez_micronaut](https://www.yulate.com/post/suctf2025-chu-ti-ji-lu/#su_ez_micronaut)  
+> [xz Finebi反序列化](https://xz.aliyun.com/t/13389)  
+> [xz 帆软HSQL二次反序列化](https://xz.aliyun.com/t/15432)  
+> [红细胞 帆软反序列化及沙箱绕过](https://mp.weixin.qq.com/s/9PxsM62-Jcgv9eMldli9fA)  
 > [ysoserial](https://github.com/frohoff/ysoserial)

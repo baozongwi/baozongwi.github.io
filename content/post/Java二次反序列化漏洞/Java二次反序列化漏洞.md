@@ -1509,12 +1509,8 @@ at org.example.Exp.C3P0WrapperPoc.main(C3P0WrapperPoc.java:42)
 
 除了上面类似的经典方法还有一些方法，比如Jtools中利用 MapProxy 到 BeanConverter 的二次反序列化，主要学习其核心思想，双层 readObject 绕过重写方法中的 waf～
 
-> https://xz.aliyun.com/news/13340
->
-> https://eddiemurphy89.github.io/2024/08/04/%E4%BA%8C%E6%AC%A1%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/
->
-> https://www.cnblogs.com/gaorenyusi/p/18396846
->
-> https://tttang.com/archive/1701/
->
+> https://xz.aliyun.com/news/13340  
+> https://eddiemurphy89.github.io/2024/08/04/%E4%BA%8C%E6%AC%A1%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/  
+> https://www.cnblogs.com/gaorenyusi/p/18396846  
+> https://tttang.com/archive/1701/  
 > https://www.freebuf.com/articles/web/437442.html

@@ -311,6 +311,5 @@ public class JtaTransactionManagerPOC {
 
 
 
-> https://baozongwi.xyz/p/spring-native-deserialization-chains/
->
+> https://baozongwi.xyz/p/spring-native-deserialization-chains/  
 > https://github.com/X1r0z/JNDIMap/blob/main/USAGE.md

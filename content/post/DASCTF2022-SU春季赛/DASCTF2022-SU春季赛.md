@@ -342,6 +342,5 @@ find / -perm -u=s -type f 2>/dev/null
 nl /*
 ```
 
-> https://forum.butian.net/share/1464
->
+> https://forum.butian.net/share/1464  
 > https://www.cnblogs.com/kingbridge/articles/16079802.html

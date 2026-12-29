@@ -1887,8 +1887,6 @@ at org.gadget.JacksonSignedObjectPoC.main(JacksonSignedObjectPoC.java:87)
 
 所以是成功解决了这个问题的
 
-> [https://xz.aliyun.com/news/12292](https://xz.aliyun.com/news/12292)
->
-> [https://www.cnblogs.com/LittleHann/p/17811918.html](https://www.cnblogs.com/LittleHann/p/17811918.html)
->
+> [https://xz.aliyun.com/news/12292](https://xz.aliyun.com/news/12292)  
+> [https://www.cnblogs.com/LittleHann/p/17811918.html](https://www.cnblogs.com/LittleHann/p/17811918.html)  
 > [https://xz.aliyun.com/news/12412](https://xz.aliyun.com/news/12412)

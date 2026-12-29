@@ -622,18 +622,11 @@ update-alternatives --config java
 
 
 
-> https://xz.aliyun.com/news/6606
->
-> https://jarenl.com/index.php/2025/03/10/cve_2021_44228/
->
-> https://jaspersec.top/posts/1237655284.html
->
-> https://www.cnblogs.com/dhan/p/18419927
->
-> https://xz.aliyun.com/news/11723
->
-> https://www.cnblogs.com/LittleHann/p/17768907.html
->
-> https://mp.weixin.qq.com/s/_qA3ZjbQrZl2vowikdPOIg
->
+> https://xz.aliyun.com/news/6606  
+> https://jarenl.com/index.php/2025/03/10/cve_2021_44228/  
+> https://jaspersec.top/posts/1237655284.html  
+> https://www.cnblogs.com/dhan/p/18419927  
+> https://xz.aliyun.com/news/11723  
+> https://www.cnblogs.com/LittleHann/p/17768907.html  
+> https://mp.weixin.qq.com/s/_qA3ZjbQrZl2vowikdPOIg  
 > https://mp.weixin.qq.com/s/XheO7skhvmO-_ygJAx6-cQ
